@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmad Trading Bot</title>
+<style>
+body{background:#101827;color:white;font-family:Arial;padding:16px}
+h2{text-align:center;color:#20c997}
+.card{background:#1c293b;padding:16px;border-radius:14px;margin:15px 0}
+label{display:block;margin:13px 0 7px}
+select,textarea{width:100%;padding:12px;border:0;border-radius:8px;background:#304157;color:white;box-sizing:border-box}
+textarea{height:100px}
+button{width:100%;padding:15px;background:#20c997;border:0;border-radius:9px;font-weight:bold;margin-top:15px}
+.small{color:#aab8ca;font-size:13px}
+#result{font-size:24px;text-align:center}
+</style>
+</head>
+<body>
+<h2>AHMAD TRADING BOT</h2>
+<p style="text-align:center">Smart Market Analysis</p>
+
+<div class="card">
+<h3>Currency Selection</h3>
+<label>Market Type</label>
+<select id="market" onchange="changePairs()">
+<option>Normal Market</option>
+<option>OTC Market</option>
+</select>
+<label>Currency Pair</label>
+<select id="pair"></select>
+</div>
+
+<div class="card">
+<h3>Time Settings</h3>
+<label>Candle Timeframe</label>
+<select id="candle">
+<option>5 Seconds</option><option>15 Seconds</option>
+<option>30 Seconds</option><option>1 Minute</option>
+<option>5 Minutes</option><option>15 Minutes</option>
+<option>30 Minutes</option><option>1 Hour</option><option>4 Hours</option>
+</select>
+<label>Trade Expiry</label>
+<select id="expiry">
+<option>5 Seconds</option><option>15 Seconds</option>
+<option>30 Seconds</option><option>1 Minute</option>
+<option>2 Minutes</option><option>5 Minutes</option>
+<option>10 Minutes</option><option>15 Minutes</option>
+</select>
+</div>
+
+<div class="card">
+<h3>Market Prices</h3>
+<p class="small">Recent candle closing prices comma laga kar likho. Kam az kam 35 prices chahiye.</p>
+<textarea id="prices" placeholder="1.0800, 1.0810, 1.0790, ..."></textarea>
+<p class="small">Yeh prices demo ke liye manually enter karni hain. Abhi live data connected nahi hai.</p>
+</div>
+
+<div class="card">
+<h3>Indicators</h3>
+<label><input type="checkbox" id="rsi" checked> RSI 14</label>
+<label><input type="checkbox" id="ema" checked> EMA 9 / 21</label>
+<label><input type="checkbox" id="macd" checked> MACD</label>
+<button onclick="analyse()">START ANALYSIS</button>
+<h3 id="result">WAITING</h3>
+<p id="details" class="small">Prices enter karke analysis start karo.</p>
+</div>
+
+<script>
+function changePairs(){
+ const normal=["EUR/USD","GBP/USD","EUR/JPY","GBP/JPY","USD/JPY","AUD/USD"];
+ const otc=["EUR/USD OTC","GBP/USD OTC","EUR/JPY OTC","GBP/JPY OTC","USD/JPY OTC"];
+ const list=document.getElementById("market").value==="OTC Market"?otc:normal;
+ const pair=document.getElementById("pair");
+ pair.innerHTML="";
+ list.forEach(x=>{let o=document.createElement("option");o.text=x;pair.add(o)});
+}
+changePairs();
+
+function ema(values,period){
+ let k=2/(period+1);
+ let e=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++) e=values[i]*k+e*(1-k);
+ return e;
+}
+
+function analyse(){
+ const p=document.getElementById("prices").value.split(",").map(x=>Number(x.trim()));
+ if(p.length<35 || p.some(x=>!Number.isFinite(x)||x<=0)){
+  document.getElementById("result").innerText="MORE PRICE DATA NEEDED";
+  document.getElementById("details").innerText="Kam az kam 35 valid closing prices comma laga kar enter karo.";
+  return;
+ }
+
+ let gains=0,losses=0;
+ for(let i=p.length-14;i<p.length;i++){
+  let d=p[i]-p[i-1];
+  if(d>0)gains+=d; else losses-=d;
+ }
+ let rsi=losses===0?100:100-(100/(1+gains/losses));
+ let e9=ema(p,9),e21=ema(p,21);
+
+ let macdValues=[];
+ for(let i=25;i<p.length;i++){
+  let sub=p.slice(0,i+1);
+  macdValues.push(ema(sub,12)-ema(sub,26));
+ }
+ let macd=macdValues[macdValues.length-1];
+ let signal=ema(macdValues,9);
+
+ let up=e9>e21 && macd>signal && rsi>55;
+ let down=e9<e21 && macd<signal && rsi<45;
+ let answer=up?"UP":down?"DOWN":"WAIT";
+
+ document.getElementById("result").innerText=answer;
+ document.getElementById("details").innerText=
+ "RSI: "+rsi.toFixed(2)+
+ " | EMA 9: "+e9.toFixed(5)+
+ " | EMA 21: "+e21.toFixed(5)+
+ " | MACD: "+macd.toFixed(6)+
+ " | Signal: "+signal.toFixed(6);
+}
+  
+const historyBox = document.createElement("div");
+historyBox.className = "card";
+historyBox.innerHTML = "<h3>Signal History</h3><div id='historyList'></div>";
+document.body.appendChild(historyBox);
+
+let savedHistory = [];
+
+try {
+ savedHistory = JSON.parse(
+  localStorage.getItem("ahmadSignalHistory") || "[]"
+ );
+} catch(e) {
+ savedHistory = [];
+}
+
+function showHistory() {
+ const list = document.getElementById("historyList");
+ list.innerHTML = "";
+
+ if(savedHistory.length === 0) {
+  list.innerText = "No signals yet";
+  return;
+ }
+
+ savedHistory.forEach(item => {
+  const p = document.createElement("p");
+  p.textContent = item;
+  list.appendChild(p);
+ });
+}
+
+showHistory();
+
+const oldAnalyse = analyse;
+
+analyse = function() {
+ oldAnalyse();
+
+ const result = document.getElementById("result").innerText;
+ const details = document.getElementById("details").innerText;
+
+ if(result === "UP" || result === "DOWN" || result === "WAIT") {
+  const item = new Date().toLocaleString() +
+   " | " + document.getElementById("pair").value +
+   " | " + result + " | " + details;
+
+  savedHistory.unshift(item);
+  savedHistory = savedHistory.slice(0, 50);
+
+  localStorage.setItem(
+   "ahmadSignalHistory",
+   JSON.stringify(savedHistory)
+  );
+
+  showHistory();
+ }
+};
+
+</script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("App ready"))
+      .catch(error => console.log(error));
+  });
+}
+  </script>
+</body>
+</html>

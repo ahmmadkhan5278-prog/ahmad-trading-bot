@@ -1,0 +1,9 @@
+{
+  "name": "Ahmad Trading Bot",
+  "short_name": "Ahmad Bot",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "orientation": "portrait"
+}
