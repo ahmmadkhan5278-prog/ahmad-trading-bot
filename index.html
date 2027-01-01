@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Ahmad Trading Bot</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ background:#101827;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:18px;
+ margin:0;
+}
+h2{text-align:center;color:#20c997}
+.card{
+ background:#1c293b;
+ padding:18px;
+ border-radius:14px;
+ margin:15px 0;
+}
+label{display:block;margin:12px 0 7px}
+select,button{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:8px;
+ font-size:16px;
+}
+select{background:#29394f;color:white}
+button{
+ background:#20c997;
+ color:#101827;
+ font-weight:bold;
+ margin-top:15px;
+}
+.status{
+ text-align:center;
+ padding:20px;
+ color:#ffc857;
+}
+small{color:#9eafc5}
+</style>
+</head>
+
+<body>
+
+<h2>AHMAD TRADING BOT</h2>
+
+<div class="card">
+<h3>Trading Settings</h3>
+
+<label>Currency Pair</label>
+<select id="pair">
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>EUR/JPY</option>
+<option>GBP/JPY</option>
+<option>USD/JPY</option>
+<option>AUD/USD</option>
+</select>
+
+<label>Time Frame</label>
+<select id="time">
+<option>1 Minute</option>
+<option>5 Minutes</option>
+<option>15 Minutes</option>
+</select>
+
+<button onclick="analyze()">ANALYZE MARKET</button>
+</div>
+
+<div class="card">
+<h3>Market Analysis</h3>
+<div class="status" id="result">
+Market data not connected
+</div>
+</div>
+
+<div class="card">
+<h3>Bot Information</h3>
+<p>Bot Name: Ahmad Trading Bot</p>
+<p>Mode: Personal Use</p>
+<p>Market Data: Not Connected</p>
+<small>No guaranteed signals or profits.</small>
+</div>
+
+<script>
+function analyze(){
+document.getElementById("result").innerText =
+"Market data connection required. No signal generated.";
+}
+</script>
+
+</body>
+</html>
