@@ -95,5 +95,50 @@ document.getElementById("result").innerText =
 }
 </script>
 
+
+<div id="forex-live-panel" style="background:#1e293b;color:white;padding:16px;border-radius:12px;margin:16px 0;font-family:Arial">
+  <h3 style="color:#20c997;text-align:center">Ahmad Trading Bot — Live Forex</h3>
+  <div id="forex-prices">Loading prices...</div>
+  <p id="forex-status" style="font-size:12px;color:#94a3b8">Connecting to Forex API...</p>
+</div>
+
+<script>
+const API_URL = "https://ahmad-trading-api.ahmmadkhan5278.workers.dev";
+
+async function loadForexPrices() {
+  const pairs = ["EUR/USD", "GBP/USD", "EUR/JPY"];
+  const output = document.getElementById("forex-prices");
+  const status = document.getElementById("forex-status");
+
+  try {
+    const results = await Promise.all(
+      pairs.map(async pair => {
+        const response = await fetch(
+          API_URL + "/forex?symbol=" + encodeURIComponent(pair)
+        );
+        if (!response.ok) throw new Error(pair + " failed");
+        const data = await response.json();
+        if (!data.price) throw new Error(pair + " price unavailable");
+        return { pair, price: data.price };
+      })
+    );
+
+    output.innerHTML = results.map(item =>
+      `<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #475569">
+        <b>${item.pair}</b>
+        <b style="color:#20c997">${item.price}</b>
+      </div>`
+    ).join("");
+
+    status.textContent = "Connected | Updated: " + new Date().toLocaleTimeString();
+  } catch (error) {
+    status.textContent = "Connection error: " + error.message;
+  }
+}
+
+loadForexPrices();
+setInterval(loadForexPrices, 30000);
+</script>
+
 </body>
 </html>
